@@ -1,0 +1,7 @@
+[0:v]trim=start=0:end=27.5,setpts=PTS-STARTPTS,format=yuv420p[pre];
+[0:v]trim=start=27.5:end=28.3,setpts=PTS-STARTPTS,gblur=sigma=14,eq=saturation=0.65,format=yuv420p[mid];
+[0:v]trim=start=28.3:end=30,setpts=PTS-STARTPTS,gblur=sigma=28,eq=saturation=0.3,format=yuv420p[post];
+[pre][mid][post]concat=n=3:v=1:a=0[base];
+[1:v]format=yuva420p,setpts=PTS+27.5/TB[card];
+[base][card]overlay=0:0:eof_action=pass,drawbox=x=208:y=1230:w=9:h=82:color=white:t=fill:enable='between(t,28.93,30)',drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf:text='d514gbbr':fontsize=62:fontcolor=#191419:x=210:y=1240:enable='between(t,28.93,30)',format=yuv420p[vout];
+[2:a][3:a]amix=inputs=2:duration=first,tremolo=f=0.12:d=0.5,volume=0.12,afade=t=out:st=29:d=1[aout]

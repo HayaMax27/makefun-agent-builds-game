@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>agent — building star-dodge</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0d1117; height: 100%; overflow: hidden; }
+  body { font-family: "DejaVu Sans Mono", ui-monospace, monospace; }
+  #bar {
+    height: 64px; background: #161b22; color: #e6edf3; display: flex;
+    align-items: center; gap: 14px; padding: 0 28px; font-size: 26px;
+    border-bottom: 1px solid #30363d;
+  }
+  #bar .dot { width: 20px; height: 20px; border-radius: 50%; }
+  #bar .r { background: #ff5f57; } #bar .y { background: #febc2e; } #bar .g { background: #28c840; }
+  #bar .title { color: #e6edf3; font-weight: 700; }
+  #bar .path { color: #8b949e; }
+  #term {
+    background: #0d1117; color: #7ee787; font-size: 24px; padding: 14px 28px;
+    border-bottom: 1px solid #30363d;
+  }
+  #term .dim { color: #8b949e; }
+  pre {
+    margin: 0; padding: 18px 0 0 0; color: #e6edf3; font-size: 22px;
+    line-height: 1.5; white-space: pre; overflow: hidden;
+  }
+  pre .ln { display: inline-block; width: 64px; text-align: right; margin-right: 22px; color: #6e7681; user-select: none; }
+  .k { color: #ff7b72; } .s { color: #a5d6ff; } .c { color: #8b949e; font-style: italic; }
+  .f { color: #d2a8ff; } .n { color: #79c0ff; } .p { color: #ffa657; }
+  #caret { display: inline-block; width: 14px; height: 28px; background: #7ee787; vertical-align: -4px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+<div id="bar">
+  <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+  <span class="title">agent</span><span class="path">— ~/star-dodge/game.html</span>
+</div>
+<div id="term"><span class="dim">$</span> agent build game.html <span class="dim">— one prompt, no edits by hand</span></div>
+<pre id="code"></pre>
+<script>
+const q = new URLSearchParams(location.search);
+const from = parseInt(q.get('from') || '1', 10);
+const count = parseInt(q.get('lines') || '50', 10);
+fetch('game.html').then(r => r.text()).then(src => {
+  const lines = src.split('\n');
+  const slice = lines.slice(from - 1, from - 1 + count);
+  // Tiny tokenizer: escapes HTML, then walks each line tracking string state
+  // so // comments are only recognised outside strings, and spans never nest.
+  const escCh = c => c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '"' ? '&quot;' : c === "'" ? '&#39;' : c;
+  const KW = new Set(['const', 'let', 'function', 'return', 'if', 'else', 'for', 'new', 'Math', 'document']);
+  function hi(line) {
+    let out = '', i = 0, buf = '';
+    const flushWord = () => {
+      if (!buf) return;
+      out += KW.has(buf) ? '<span class="k">' + buf + '</span>' : buf;
+      buf = '';
+    };
+    while (i < line.length) {
+      const ch = line[i];
+      if (ch === '/' && line[i + 1] === '/') { // comment to end of line
+        flushWord();
+        out += '<span class="c">' + [...line.slice(i)].map(escCh).join('') + '</span>';
+        return out;
+      }
+      if (ch === '"' || ch === "'") { // string to its closing quote
+        flushWord();
+        let j = i + 1;
+        while (j < line.length && line[j] !== ch) j++;
+        out += '<span class="s">' + [...line.slice(i, Math.min(j + 1, line.length))].map(escCh).join('') + '</span>';
+        i = Math.min(j + 1, line.length);
+        continue;
+      }
+      if (/[A-Za-z_$]/.test(ch)) { buf += escCh(ch); i++; continue; }
+      flushWord();
+      out += escCh(ch); i++;
+    }
+    flushWord();
+    return out;
+  }
+  document.getElementById('code').innerHTML = slice.map((l, i) =>
+    '<span class="ln">' + (from + i) + '</span>' + hi(l)
+  ).join('\n') + '<span id="caret"></span>';
+});
+</script>
+</body>
+</html>

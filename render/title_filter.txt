@@ -1,0 +1,7 @@
+drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='ONE PROMPT':fontsize=120:fontcolor=#FFD94D:x=(w-text_w)/2:y=540,
+drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='Build me a tiny browser game\:':fontsize=56:fontcolor=white:x=(w-text_w)/2:y=800,
+drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='a rocket dodging asteroids':fontsize=56:fontcolor=white:x=(w-text_w)/2:y=880,
+drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='and collecting stars':fontsize=56:fontcolor=white:x=(w-text_w)/2:y=960,
+drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='arrow keys or touch, score,':fontsize=56:fontcolor=white:x=(w-text_w)/2:y=1040,
+drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='game over, restart.':fontsize=56:fontcolor=white:x=(w-text_w)/2:y=1120,
+drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='my agent built it. watch it fly.':fontsize=44:fontcolor=#9FB4FF:x=(w-text_w)/2:y=1420
